@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Cloudflare Audio Player Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            color: white;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+        
+        .demo-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .feature {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .feature h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .code-block {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+        
+        .highlight {
+            color: #67cdcc;
+        }
+        
+        .keyword {
+            color: #c678dd;
+        }
+        
+        .string {
+            color: #98c379;
+        }
+        
+        .player-preview {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            color: #333;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            pointer-events: none;
+        }
+        
+        .mock-player {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .mock-info {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .mock-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+        }
+        
+        .mock-artist {
+            font-size: 16px;
+            opacity: 0.8;
+            margin: 0;
+        }
+        
+        .mock-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .mock-play-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            flex-shrink: 0;
+        }
+        
+        .mock-progress {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .mock-time {
+            font-size: 14px;
+            min-width: 45px;
+        }
+        
+        .mock-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .mock-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 15%;
+            background: white;
+            border-radius: 2px;
+        }
+        
+        .mock-volume {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .steps {
+            text-align: left;
+        }
+        
+        .step {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            border-left: 4px solid #67cdcc;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 0 10px;
+            }
+            
+            .mock-controls {
+                gap: 10px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Cloudflare Audio Player</h1>
+        <p class="subtitle">Beautiful, Modern React Audio Player Component</p>
+        
+        <div class="player-preview">
+            <h2>预览效果</h2>
+            <div class="mock-player">
+                <div class="mock-info">
+                    <div class="mock-title">llm-function-tool.m4a</div>
+                    <div class="mock-artist">Cloudflare音频存储</div>
+                </div>
+                <div class="mock-controls">
+                    <button class="mock-play-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                    <div class="mock-progress">
+                        <span class="mock-time">0:29</span>
+                        <div class="mock-bar">
+                            <div class="mock-fill"></div>
+                        </div>
+                        <span class="mock-time">20:44</span>
+                    </div>
+                    <div class="mock-volume">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                        </svg>
+                        <div style="width: 80px; height: 3px; background: rgba(255,255,255,0.2); border-radius: 2px; position: relative;">
+                            <div style="position: absolute; left: 0; top: 0; width: 70%; height: 100%; background: rgba(255,255,255,0.7); border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <h3>🎧</h3>
+                <h3>专业控制</h3>
+                <p>播放、暂停、进度跳转、音量控制</p>
+            </div>
+            <div class="feature">
+                <h3>🎨</h3>
+                <h3>美观设计</h3>
+                <p>渐变背景、毛玻璃效果、现代UI</p>
+            </div>
+            <div class="feature">
+                <h3>📱</h3>
+                <h3>响应式</h3>
+                <p>完美适配桌面端和移动设备</p>
+            </div>
+            <div class="feature">
+                <h3>⚡</h3>
+                <h3>轻量级</h3>
+                <p>零依赖，小体积，高性能</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🚀 快速开始</h2>
+            <div class="steps">
+                <div class="step">
+                    <strong>第1步：</strong> 复制文件到你的React项目
+                    <div class="code-block">
+mkdir -p src/components/AudioPlayer<br>
+<span class="keyword">cp</span> AudioPlayer.tsx src/components/AudioPlayer/<br>
+<span class="keyword">cp</span> AudioPlayer.css src/components/AudioPlayer/
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <strong>第2步：</strong> 导入并使用组件
+                    <div class="code-block">
+<span class="keyword">import</span> <span class="highlight">AudioPlayer</span> <span class="keyword">from</span> <span class="string">'./components/AudioPlayer/AudioPlayer'</span>;<br>
+<span class="keyword">import</span> <span class="string">'./components/AudioPlayer/AudioPlayer.css'</span>;<br><br>
+<span class="keyword">function</span> <span class="highlight">App</span>() {<br>
+&nbsp;&nbsp;<span class="keyword">return</span> (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="highlight">AudioPlayer</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">src</span>=<span class="string">"your-audio-url.mp3"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">title</span>=<span class="string">"Your Audio"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="highlight">artist</span>=<span class="string">"Artist Name"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;/&gt;<br>
+&nbsp;&nbsp;);<br>
+}
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <strong>第3步：</strong> 享受专业的音频播放体验！
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎨 自定义主题</h2>
+            <div class="code-block">
+&lt;<span class="highlight">AudioPlayer</span><br>
+&nbsp;&nbsp;<span class="highlight">src</span>=<span class="string">"audio.mp3"</span><br>
+&nbsp;&nbsp;<span class="highlight">title</span>=<span class="string">"Custom Theme"</span><br>
+&nbsp;&nbsp;<span class="highlight">primaryColor</span>=<span class="string">"#ff6b6b"</span><br>
+&nbsp;&nbsp;<span class="highlight">backgroundColor</span>=<span class="string">"linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%)"</span><br>
+/&gt;
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 完整API</h2>
+            <table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">
+                <thead>
+                    <tr style="background: rgba(255,255,255,0.1);">
+                        <th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">属性</th>
+                        <th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">类型</th>
+                        <th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">默认值</th>
+                        <th style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><code>src</code></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">string</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><strong>必填</strong></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">音频文件URL</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><code>title</code></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">string</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">"Audio File"</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">音频标题</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><code>artist</code></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">string</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">"Unknown Artist"</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">艺术家名称</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><code>primaryColor</code></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">string</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">"#667eea"</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">主题色</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);"><code>showVolumeControl</code></td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">boolean</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">true</td>
+                        <td style="padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2);">显示音量控制</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="demo-section">
+            <h2>📁 文件结构</h2>
+            <div class="code-block">
+standalone-audio-player/<br>
+├── src/<br>
+│&nbsp;&nbsp;&nbsp;├── <span class="highlight">AudioPlayer.tsx</span>&nbsp;&nbsp;&nbsp;# 主组件 (~400行)<br>
+│&nbsp;&nbsp;&nbsp;├── <span class="highlight">AudioPlayer.css</span>&nbsp;&nbsp;&nbsp;# 样式文件 (~400行)<br>
+│&nbsp;&nbsp;&nbsp;└── index.ts<br>
+├── <span class="string">README.md</span><br>
+├── <span class="string">QUICKSTART.md</span><br>
+├── <span class="string">INTEGRATION.md</span><br>
+└── <span class="string">example.tsx</span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 4rem; opacity: 0.8;">
+            <p>🎵 Made with ❤️ for the React community</p>
+            <p>Perfect for podcasts, music players, e-learning platforms, and more!</p>
+        </div>
+    </div>
+</body>
+</html>
